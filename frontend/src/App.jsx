@@ -1,27 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState } from "react";
 
-const API_URL = 'http://localhost:5000/api/students';
+const API_URL = "http://localhost:5000/api/students";
 
 function App() {
   const [students, setStudents] = useState([]);
   const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    course: '',
-    age: '',
+    name: "",
+    email: "",
+    course: "",
+    age: "",
   });
-  const [message, setMessage] = useState('');
-  const [error, setError] = useState('');
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   // Saare students backend se lana (GET)
   const fetchStudents = async () => {
     try {
-      setError('');
+      setError("");
       const res = await fetch(API_URL);
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || 'Failed to load students');
+        throw new Error(data.message || "Failed to load students");
       }
       setStudents(data);
     } catch (err) {
@@ -45,15 +45,15 @@ function App() {
   // Naya student submit karna (POST)
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setMessage('');
-    setError('');
+    setMessage("");
+    setError("");
     setLoading(true);
 
     try {
       const res = await fetch(API_URL, {
-        method: 'POST',
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           ...formData,
@@ -63,16 +63,37 @@ function App() {
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.message || 'Could not add student');
+        throw new Error(data.message || "Could not add student");
       }
 
-      setFormData({ name: '', email: '', course: '', age: '' });
-      setMessage('Student added successfully!');
+      setFormData({ name: "", email: "", course: "", age: "" });
+      setMessage("Student added successfully!");
       fetchStudents();
     } catch (err) {
       setError(err.message);
     } finally {
       setLoading(false);
+    }
+  };
+  // Student delete karna (DELETE /:id)
+  const handleDelete = async (id) => {
+    setMessage("");
+    setError("");
+
+    try {
+      const res = await fetch(`${API_URL}/${id}`, {
+        method: "DELETE",
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        throw new Error(data.message || "Could not delete student");
+      }
+
+      setMessage("Student deleted successfully!");
+      fetchStudents();
+    } catch (err) {
+      setError(err.message);
     }
   };
 
@@ -152,7 +173,9 @@ function App() {
           <div className="sm:col-span-2 flex items-center justify-between pt-2">
             <div>
               {message && (
-                <p className="text-sm font-medium text-emerald-600">{message}</p>
+                <p className="text-sm font-medium text-emerald-600">
+                  {message}
+                </p>
               )}
               {error && (
                 <p className="text-sm font-medium text-rose-600">{error}</p>
@@ -164,7 +187,7 @@ function App() {
               disabled={loading}
               className="bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white font-medium px-5 py-2 rounded-lg cursor-pointer"
             >
-              {loading ? 'Adding...' : 'Add Student'}
+              {loading ? "Adding..." : "Add Student"}
             </button>
           </div>
         </form>
@@ -186,6 +209,7 @@ function App() {
                     <th className="py-2 pr-4">Email</th>
                     <th className="py-2 pr-4">Course</th>
                     <th className="py-2">Age</th>
+                    <th className="py-2">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 text-sm text-slate-800">
@@ -195,6 +219,15 @@ function App() {
                       <td className="py-3 pr-4">{student.email}</td>
                       <td className="py-3 pr-4">{student.course}</td>
                       <td className="py-3">{student.age}</td>
+                      <td className="py-3">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(student._id)}
+                          className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-medium px-3 py-1.5 rounded-md cursor-pointer"
+                        >
+                          Delete
+                        </button>
+                      </td>
                     </tr>
                   ))}
                 </tbody>
