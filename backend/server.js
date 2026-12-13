@@ -1,5 +1,9 @@
 const express = require('express');
+const mongoose = require('mongoose');
 require('dotenv').config();
+
+const studentRoutes = require('./routes/studentRoutes');
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -10,6 +14,19 @@ app.get('/', (req, res) => {
   res.status(200).json({ message: 'Student Management API is running' });
 });
 
-app.listen(PORT, () => {
+app.use('/api/students', studentRoutes)
+
+mongoose
+.connect(process.env.MONGO_URI)
+.then(() => {
+  console.log('Connected to MongoDB Atlas');
+
+  app.listen(PORT, () => {
   console.log(`Server is running on http://localhost:${PORT}`);
 });
+
+})
+.catch((error) => {
+  console.log("MongoDB connection error:", error.message);
+})
+
